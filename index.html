@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kickoff 2026 - Voting Portal</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); 
+            color: white; 
+            min-height: 100vh; 
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 1.5rem; 
+        }
+
+        .btn-primary { 
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        
+        .btn-primary:active { transform: scale(0.95); }
+
+        .btn-disabled { 
+            background: #475569 !important; 
+            cursor: not-allowed; 
+            opacity: 0.6; 
+            pointer-events: none; 
+        }
+
+        .hidden-view { display: none; }
+
+        .team-badge { 
+            background: rgba(245, 158, 11, 0.05); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            transition: all 0.2s; 
+        }
+
+        .admin-panel { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            z-index: 100; 
+        }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #f59e0b;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center">
+
+    <div class="max-w-md w-full mx-auto">
+        <header class="text-center mb-8 fade-in">
+            <div class="inline-block p-4 bg-amber-500 rounded-2xl mb-4 shadow-lg shadow-amber-500/30">
+                <i class="fas fa-rocket text-3xl text-white"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight uppercase bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-orange-500">
+                KICKOFF 2026
+            </h1>
+            <p class="text-slate-400 mt-2 font-medium italic">"Bứt Phá Giới Hạn"</p>
+        </header>
+
+        <!-- VIEW: LOGIN/ROLE SELECTION -->
+        <div id="view-login" class="glass-card p-6 space-y-6 fade-in">
+            <div class="text-center border-b border-white/10 pb-4">
+                <h2 class="text-xl font-bold italic">Hệ Thống Bình Chọn</h2>
+                <p class="text-[10px] text-slate-400 mt-1 uppercase tracking-widest">Portal Version 2.0</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <button onclick="goTo('audience')" class="flex items-center p-5 glass-card hover:border-amber-500 transition-all group">
+                    <div class="w-14 h-14 bg-emerald-500/20 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-users text-emerald-500 text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-bold uppercase text-sm tracking-wide">Khán Giả</p>
+                        <p class="text-[10px] text-slate-400">Bình chọn không cần đăng nhập</p>
+                    </div>
+                    <i class="fas fa-chevron-right ml-auto text-slate-600 group-hover:text-amber-500 transition-colors"></i>
+                </button>
+                
+                <button onclick="goTo('judge')" class="flex items-center p-5 glass-card hover:border-amber-500 transition-all border-dashed group">
+                    <div class="w-14 h-14 bg-blue-500/20 rounded-full flex items-center justify-center mr-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-shield-alt text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <p class="font-bold uppercase text-sm tracking-wide">Ban Giám Khảo</p>
+                        <p class="text-[10px] text-blue-400">Bắt buộc đăng nhập Email</p>
+                    </div>
+                    <i class="fas fa-chevron-right ml-auto text-slate-600 group-hover:text-amber-500 transition-colors"></i>
+                </button>
+            </div>
+            
+            <!-- Hướng dẫn nhanh -->
+            <div class="p-4 bg-white/5 rounded-xl text-[10px] text-slate-400 leading-relaxed">
+                <p><i class="fas fa-info-circle mr-1"></i> Quét mã QR tại bàn hoặc màn hình chính để truy cập. Vui lòng không chia sẻ link BGK ra ngoài.</p>
+            </div>
+        </div>
+
+        <!-- VIEW: AUDIENCE -->
+        <div id="view-audience" class="hidden-view space-y-4 fade-in">
+            <div class="glass-card p-6 text-center space-y-4">
+                <h2 class="text-xl font-bold flex items-center justify-center">
+                    <i class="fas fa-star text-amber-500 mr-2"></i> DANH SÁCH ĐỘI THI
+                </h2>
+                <div class="grid grid-cols-2 gap-2 text-[11px] text-left mb-6">
+                    <div class="p-3 team-badge rounded-xl text-slate-400">01. Team Sales</div>
+                    <div class="p-3 team-badge rounded-xl text-slate-400">02. Team Tech</div>
+                    <div class="p-3 team-badge rounded-xl text-slate-400">03. Team Marketing</div>
+                    <div class="p-3 team-badge rounded-xl text-slate-400">04. Team HR</div>
+                    <div class="p-3 team-badge rounded-xl text-slate-300">...và các đội khác</div>
+                </div>
+                
+                <div id="audience-status-box" class="p-4 rounded-xl border mb-4">
+                    <p id="audience-msg" class="text-[11px] font-bold uppercase tracking-widest"></p>
+                </div>
+                
+                <button id="btn-vote-audience" onclick="handleVote('audience')" class="block w-full py-4 btn-primary rounded-xl font-black text-lg shadow-lg shadow-amber-600/30">
+                    BÌNH CHỌN NGAY
+                </button>
+                <button onclick="location.reload()" class="text-slate-500 text-xs mt-4 font-bold uppercase tracking-tighter">
+                    <i class="fas fa-arrow-left mr-2"></i> Quay lại trang chủ
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW: JUDGE -->
+        <div id="view-judge" class="hidden-view glass-card p-8 text-center space-y-6 fade-in">
+            <div class="w-20 h-20 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto border-2 border-blue-500/30">
+                <i class="fas fa-user-check text-4xl text-blue-500"></i>
+            </div>
+            <h2 class="text-2xl font-black uppercase">Xác thực BGK</h2>
+            <div class="text-left bg-slate-900/60 p-5 rounded-2xl text-xs space-y-3 text-slate-300 border border-white/5">
+                <p class="flex items-start"><i class="fas fa-envelope-open-text mt-0.5 mr-3 text-blue-400"></i> Hệ thống sẽ ghi nhận điểm kèm Email của bạn.</p>
+                <p class="flex items-start"><i class="fas fa-history mt-0.5 mr-3 text-blue-400"></i> Mỗi đội chỉ được chấm điểm 1 lần duy nhất.</p>
+            </div>
+            <button id="btn-vote-judge" onclick="handleVote('judge')" class="block w-full py-4 btn-primary rounded-xl font-black text-lg shadow-lg">
+                ĐĂNG NHẬP CHẤM ĐIỂM
+            </button>
+            <button onclick="location.reload()" class="text-slate-500 text-xs font-bold uppercase">Hủy bỏ</button>
+        </div>
+
+        <footer class="mt-10 text-center fade-in">
+            <p class="text-slate-600 text-[9px] uppercase tracking-[0.3em] font-black italic">Powering your internal culture</p>
+        </footer>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="admin-panel opacity-10 hover:opacity-100 transition-opacity">
+        <button onclick="toggleAdminMenu()" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center border border-white/20">
+            <i class="fas fa-fingerprint text-slate-500 text-sm"></i>
+        </button>
+        <div id="admin-menu" class="hidden-view absolute bottom-12 right-0 glass-card p-5 w-60 space-y-4 shadow-2xl border-amber-500/30">
+            <p class="text-[10px] font-black uppercase text-amber-500 border-b border-white/10 pb-2">Control Center</p>
+            
+            <div class="space-y-3">
+                <div class="flex justify-between items-center text-[11px]">
+                    <span>Cổng Khán giả</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="checkAudience" onchange="updateAdminConfig()" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+                <div class="flex justify-between items-center text-[11px]">
+                    <span>Bảng điểm BGK</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="checkJudge" onchange="updateAdminConfig()" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/10">
+                <button onclick="copyLinks()" class="w-full py-2 bg-white/5 rounded text-[9px] font-bold uppercase hover:bg-white/10 transition-colors">
+                    <i class="fas fa-copy mr-1"></i> Sao chép link dự phòng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            audienceFormLink: "https://forms.gle/DA_LINK_KHAN_GIA_VAO_DAY",
+            judgeFormLink: "https://forms.gle/DAN_LINK_BGK_VAO_DAY"
+        };
+
+        let systemState = {
+            isAudienceOpen: localStorage.getItem('isAudienceOpen') === 'true',
+            isJudgeOpen: localStorage.getItem('isJudgeOpen') === 'true'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('checkAudience').checked = systemState.isAudienceOpen;
+            document.getElementById('checkJudge').checked = systemState.isJudgeOpen;
+        });
+
+        function toggleAdminMenu() {
+            if (window.navigator.vibrate) window.navigator.vibrate(20);
+            document.getElementById('admin-menu').classList.toggle('hidden-view');
+        }
+
+        function updateAdminConfig() {
+            systemState.isAudienceOpen = document.getElementById('checkAudience').checked;
+            systemState.isJudgeOpen = document.getElementById('checkJudge').checked;
+            localStorage.setItem('isAudienceOpen', systemState.isAudienceOpen);
+            localStorage.setItem('isJudgeOpen', systemState.isJudgeOpen);
+        }
+
+        function goTo(role) {
+            if (window.navigator.vibrate) window.navigator.vibrate(10);
+            document.getElementById('view-login').classList.add('hidden-view');
+            if(role === 'audience') renderAudienceView();
+            else renderJudgeView();
+        }
+
+        function handleVote(role) {
+            const btn = role === 'audience' ? document.getElementById('btn-vote-audience') : document.getElementById('btn-vote-judge');
+            const link = role === 'audience' ? CONFIG.audienceFormLink : CONFIG.judgeFormLink;
+            
+            // Hiệu ứng loading giả lập trước khi chuyển trang
+            btn.innerHTML = `<span class="loader"></span> ĐANG KẾT NỐI...`;
+            
+            setTimeout(() => {
+                window.location.href = link;
+            }, 600);
+        }
+
+        function renderAudienceView() {
+            const view = document.getElementById('view-audience');
+            const btn = document.getElementById('btn-vote-audience');
+            const msg = document.getElementById('audience-msg');
+            const box = document.getElementById('audience-status-box');
+            
+            view.classList.remove('hidden-view');
+            
+            if (systemState.isAudienceOpen) {
+                btn.classList.remove('btn-disabled');
+                msg.innerText = "Cổng bình chọn đã sẵn sàng";
+                msg.className = "text-emerald-400 text-[11px] font-black uppercase";
+                box.className = "p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 mb-4";
+            } else {
+                btn.classList.add('btn-disabled');
+                btn.innerText = "ĐANG TẠM KHÓA";
+                msg.innerText = "Vui lòng chờ MC ra hiệu lệnh";
+                msg.className = "text-amber-500 text-[11px] font-black uppercase";
+                box.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 mb-4";
+            }
+        }
+
+        function renderJudgeView() {
+            document.getElementById('view-judge').classList.remove('hidden-view');
+            const btn = document.getElementById('btn-vote-judge');
+            if (!systemState.isJudgeOpen) {
+                btn.classList.add('btn-disabled');
+                btn.innerText = "CHƯA ĐẾN GIỜ CHẤM";
+            }
+        }
+
+        function copyLinks() {
+            const text = `Link Khán giả: ${CONFIG.audienceFormLink}\nLink BGK: ${CONFIG.judgeFormLink}`;
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("Đã sao chép link dự phòng vào bộ nhớ tạm!");
+        }
+    </script>
+</body>
+</html>
